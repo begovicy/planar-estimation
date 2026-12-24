@@ -70,3 +70,17 @@ The software has not been evaluated on physical robot recordings or safety-criti
 ### Advanced diagnostics
 
 Position uncertainty: position_ellipse returns the two semiaxes and orientation (radians modulo pi) of a Gaussian probability ellipse. Synthetic trial reports include observed truth inclusion fractions at 95% model probability for plain, gated and smoothed estimates. These fractions are descriptive, not calibrated guarantees; consecutive samples are dependent.
+
+## Adaptive causal state estimation
+
+The new two-mode IMM combines mode-specific process noise with a contaminated-Gaussian measurement likelihood and posterior moment matching. It estimates state, covariance and model-based maneuver/contamination probabilities without future observations.
+
+![Computed adaptive tracking experiment](docs/adaptive.gif)
+
+| Condition | Plain KF | Gated KF | Adaptive IMM |
+| --- | ---: | ---: | ---: |
+| clean | 0.699 | 0.718 | 0.749 |
+| faults | 2.226 | 0.919 | 0.972 |
+| maneuver | 3.379 | 147.963 | 2.255 |
+
+96 paired synthetic trials; 240 observations per trial. The adaptive method improves the maneuver scenario but is not best in every condition. [Method, reproduction and limitations](docs/adaptive.md) | [Raw results](benchmarks/adaptive.json) | [MP4](docs/adaptive.mp4).
