@@ -41,6 +41,13 @@ def rmse(truth, prediction):
     return float(np.sqrt(np.mean(np.sum(error**2, axis=1))))
 
 
+def position_coverage(truth, states, covariances, confidence=.95):
+    """Observed inclusion fraction in model-based position ellipses."""
+    delta=truth[:,:2]-states[:,:2]
+    scores=np.einsum("ni,ni->n",delta,np.linalg.solve(covariances[:,:2,:2],delta[:,:,None])[:,:,0])
+    return float(np.mean(scores<=-2*np.log1p(-confidence)))
+
+
 def run_trial(seed, count=240, faults=True):
     obs, truth, labels = scenario(seed,count,faults)
     plain = estimate(obs, PRIOR_MEAN, PRIOR_COV, INTENSITY)
@@ -51,6 +58,10 @@ def run_trial(seed, count=240, faults=True):
     clean = labels == "clean"
     result = {
         "seed":seed,"count":count,"faults":faults,
+        "position_coverage":{"confidence":.95,"samples":count,
+                             "plain":position_coverage(truth,plain.filtered,plain.covariance),
+                             "gated":position_coverage(truth,gated.filtered,gated.covariance),
+                             "smoothed":position_coverage(truth,xs,ps)},
         "plain_position_rmse":rmse(truth,plain.filtered),
         "gated_position_rmse":rmse(truth,gated.filtered),
         "smoothed_position_rmse":rmse(truth,xs),

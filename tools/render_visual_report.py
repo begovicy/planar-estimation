@@ -70,7 +70,8 @@ def main():
     render('State estimation replay','x coordinate (synthetic length units) / horizontal axis: sample index',[
      ('Ungated estimate',[('Samples',len(obs)),('Position RMSE',f"{r['plain_position_rmse']:.3f}")]),
      ('Gated estimate',[('Position RMSE',f"{r['gated_position_rmse']:.3f}")]),
-     ('Offline smoother',[('Position RMSE',f"{r['smoothed_position_rmse']:.3f}"),('Future observations','Used')])],
+     ('Offline smoother',[('Position RMSE',f"{r['smoothed_position_rmse']:.3f}"),('Future observations','Used')]),
+     ('95% model ellipse coverage',[('Ungated',f"{r['position_coverage']['plain']:.1%}"),('Gated',f"{r['position_coverage']['gated']:.1%}"),('Smoother',f"{r['position_coverage']['smoothed']:.1%}"),('Samples',r['count'])])],
      'Computed seeded trajectory / smoother is noncausal / no physical sensor validation',
      [('Truth',truth[:,0].tolist(),'#94adbb'),('Gated',gated.filtered[:,0].tolist(),'#f0b56e'),('Smoother',smoothed[:,0].tolist(),'#62cbb1')])
 if __name__=='__main__':main()

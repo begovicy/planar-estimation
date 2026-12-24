@@ -66,3 +66,7 @@ Gating helps in the contaminated experiment, but slightly worsens the clean expe
 The test suite compares the filtered and smoothed means and covariances with a separate dense block-Gaussian posterior calculation on small irregular trajectories. It also checks covariance propagation, rejection behavior, dropouts, reproducible seeded trials and innovation statistics under the assumed model.
 
 The software has not been evaluated on physical robot recordings or safety-critical systems. Model mismatch, persistent bad measurements and incorrect covariances can produce inaccurate or overconfident estimates. The gate is a statistical heuristic, not a fault-tolerance guarantee. See [security](SECURITY.md) and [license](LICENSE).
+
+### Advanced diagnostics
+
+Position uncertainty: position_ellipse returns the two semiaxes and orientation (radians modulo pi) of a Gaussian probability ellipse. Synthetic trial reports include observed truth inclusion fractions at 95% model probability for plain, gated and smoothed estimates. These fractions are descriptive, not calibrated guarantees; consecutive samples are dependent.

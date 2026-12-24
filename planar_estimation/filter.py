@@ -69,6 +69,21 @@ def sym(a):
     return a
 
 
+def position_ellipse(center, position_covariance, confidence=.95):
+    """Gaussian position probability ellipse; semiaxes, orientation modulo pi."""
+    center=np.asarray(center,dtype=float)
+    if center.shape!=(2,) or not np.isfinite(center).all():
+        raise ValueError("invalid ellipse center")
+    if type(confidence) not in (int,float) or not 0<confidence<1:
+        raise ValueError("confidence must be between zero and one")
+    p=covariance(position_covariance,2)
+    eigen,vectors=np.linalg.eigh(p)
+    q=-2*math.log1p(-confidence)
+    angle=math.atan2(vectors[1,1],vectors[0,1])%math.pi if eigen[1]>eigen[0] else 0.0
+    return {"center":center.tolist(),"major":float(math.sqrt(eigen[1])*math.sqrt(q)),
+            "minor":float(math.sqrt(eigen[0])*math.sqrt(q)),"angle_rad":angle,"confidence":confidence}
+
+
 def estimate(observations, initial_state, initial_covariance, intensity, gate=None):
     """Initial prior is at the first observation time; None position means dropout.
 
